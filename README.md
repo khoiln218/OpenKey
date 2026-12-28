@@ -83,8 +83,20 @@ $ brew install --cask openkey
 $ brew upgrade --cask openkey
 ```
 
-## Note - Lưu ý:
-OpenKey cần cấp quyền, vào *System Preferences -> Security & Privacy -> Accessibility*, kích hoạt `OpenKey.app`. **Không tắt nó khi đang dùng OpenKey**.
+## Hướng dẫn cấp quyền trên macOS:
+OpenKey cần quyền **Trợ năng (Accessibility)** để nhận và gửi phím.
+
+1. Mở OpenKey. Nếu chưa có quyền, cửa sổ **OpenKey - Cấp quyền** sẽ hiện ra (ở các bản cũ là một hộp thoại).
+2. Bấm **Mở cài đặt**, hoặc tự mở:
+    - macOS 13 trở lên: *System Settings -> Privacy & Security -> Accessibility* (*Cài đặt hệ thống -> Quyền riêng tư & Bảo mật -> Trợ năng*).
+    - macOS 12 trở về trước: *System Preferences -> Security & Privacy -> Privacy -> Accessibility*, bấm ổ khoá để cho phép thay đổi.
+3. Bật `OpenKey`. Nếu chưa có trong danh sách, bấm nút **+** và chọn `OpenKey.app` trong thư mục `Applications`.
+4. OpenKey tự khởi động và hiện biểu tượng trên thanh menu. Với các bản cũ, bạn cần mở lại ứng dụng.
+
+**Không tắt quyền này khi đang dùng OpenKey.**
+
+**Đã bật quyền nhưng OpenKey vẫn không nhận?** Thường gặp sau khi cập nhật hoặc tự build. Hãy thoát OpenKey, chọn `OpenKey` trong danh sách Trợ năng, bấm nút **−** để xoá, rồi mở lại OpenKey và cấp quyền lại.
+
 ![Guide](https://raw.githubusercontent.com/tuyenvm/tuyenvm.github.io/master/images/openkey-guide.png "Accessibility").
 
 ## Tác giả

@@ -16,6 +16,7 @@
 #import "ViewController.h"
 #import "OpenKeyManager.h"
 #import "MJAccessibilityUtils.h"
+#import "PermissionWindowController.h"
 
 AppDelegate* appDelegate;
 extern ViewController* viewController;
@@ -70,6 +71,7 @@ extern bool convertToolDontAlertWhenCompleted;
     NSWindowController *_macroWC;
     NSWindowController *_convertWC;
     NSWindowController *_aboutWC;
+    PermissionWindowController *_permissionWC;
     
     NSStatusItem *statusItem;
     NSMenu *theMenu;
@@ -89,26 +91,6 @@ extern bool convertToolDontAlertWhenCompleted;
     NSMenuItem* mnuVietnameseLocaleCP1258;
     
     NSMenuItem* mnuQuickConvert;
-}
-
--(void)askPermission {
-    NSAlert *alert = [[NSAlert alloc] init];
-    [alert setMessageText: [NSString stringWithFormat:@"OpenKey cần bạn cấp quyền để có thể hoạt động!"]];
-    [alert setInformativeText:@"Vui lòng chạy lại ứng dụng sau khi cấp quyền."];
-
-    [alert addButtonWithTitle:@"Không"];
-    [alert addButtonWithTitle:@"Cấp quyền"];
-
-    [alert.window makeKeyAndOrderFront:nil];
-    [alert.window setLevel:NSStatusWindowLevel];
-
-    NSModalResponse res = [alert runModal];
-
-    if (res == 1001) {
-        MJAccessibilityOpenPanel();
-    }
-
-    [NSApp terminate:0];
 }
 
 - (void)applicationDidFinishLaunching:(NSNotification *)aNotification {
@@ -147,9 +129,19 @@ extern bool convertToolDontAlertWhenCompleted;
     
     // check if user granted Accessabilty permission
     if (!MJAccessibilityIsEnabled()) {
-        [self askPermission];
+        __weak AppDelegate* weakSelf = self;
+        _permissionWC = [[PermissionWindowController alloc] initWithGrantedHandler:^{
+            [weakSelf startOpenKey];
+        }];
+        [_permissionWC present];
         return;
     }
+    
+    [self startOpenKey];
+}
+
+- (void)startOpenKey {
+    _permissionWC = nil;
     
     vShowIconOnDock = (int)[[NSUserDefaults standardUserDefaults] integerForKey:@"vShowIconOnDock"];
     if (vShowIconOnDock)
@@ -190,6 +182,10 @@ extern bool convertToolDontAlertWhenCompleted;
 }
 
 - (BOOL)applicationShouldHandleReopen:(NSApplication *)sender hasVisibleWindows:(BOOL)flag {
+    if (_permissionWC) {
+        [_permissionWC present];
+        return YES;
+    }
     [self onControlPanelSelected];
     return YES;
 }
@@ -320,6 +316,19 @@ extern bool convertToolDontAlertWhenCompleted;
 }
 
 -(void)setRunOnStartup:(BOOL)val {
+    if (@available(macOS 13.0, *)) {
+        //register the app itself as a login item, no helper app needed
+        SMAppService* service = SMAppService.mainAppService;
+        BOOL registered = service.status == SMAppServiceStatusEnabled ||
+                          service.status == SMAppServiceStatusRequiresApproval;
+        if (val == registered)
+            return;
+        NSError* error = nil;
+        BOOL ok = val ? [service registerAndReturnError:&error] : [service unregisterAndReturnError:&error];
+        if (!ok)
+            NSLog(@"Failed to change login item: %@", error);
+        return;
+    }
     CFStringRef appId = (__bridge CFStringRef)@"com.tuyenmai.OpenKeyHelper";
     SMLoginItemSetEnabled(appId, val);
 }

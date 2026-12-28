@@ -30,8 +30,6 @@
 	<false/>
 	<key>LSUIElement</key>
 	<true/>
-	<key>NSAppleEventsUsageDescription</key>
-	<string>Used for keyboard</string>
 	<key>NSHumanReadableCopyright</key>
 	<string>Copyright © 2019 Tuyen Mai. All rights reserved.</string>
 	<key>NSMainStoryboardFile</key>
